@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verificación de Inducción | STOL</title>
+
+  <style>
+    :root {
+      --color-habilitado: #22c55e;
+      --color-vencido: #ef4444;
+      --color-desaprobado: #f59e0b;
+      --color-no-aplica: #6b7280;
+      --bg-main: #f1f5f9;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --border-radius: 14px;
+      --transition: 0.3s ease;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #0f172a;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-container img {
+      height: 40px;
+      width: auto;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .search-box {
+      background: white;
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      max-width: 450px;
+      width: 100%;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .search-box h2 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      color: var(--text-secondary);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus { border-color: #2563eb; }
+
+    button {
+      width: 100%;
+      margin-top: 15px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    button:hover { background: #1d4ed8; }
+
+    .card {
+      margin-top: 25px;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      padding: 20px;
+      text-align: left;
+      animation: fadeIn 0.4s ease;
+      display: none;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .card p {
+      margin: 6px 0;
+      color: var(--text-secondary);
+    }
+
+    .status {
+      font-weight: bold;
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: white;
+      display: inline-block;
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    .habilitado { background-color: var(--color-habilitado); }
+    .vencido { background-color: var(--color-vencido); }
+    .desaprobado { background-color: var(--color-desaprobado); }
+    .no-aplica { background-color: var(--color-no-aplica); }
+
+    .extra-message {
+      margin-top: 12px;
+      font-weight: 500;
+      color: var(--color-vencido);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .search-box { padding: 1.5rem; }
+      header { padding: 0.8rem 1.2rem; }
+      header h1 { font-size: 1.1rem; }
+      .logo-container img { height: 32px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Verificación de Inducción</h1>
+    <div class="logo-container">
+      <img src="logo-stol.png" alt="Logo STOL" />
+    </div>
+  </header>
+
+  <main>
+    <div class="search-box">
+      <h2>Ingrese el número de DNI</h2>
+      <input type="text" id="dni" placeholder="Ejemplo: 70388125" maxlength="8" />
+      <button onclick="buscar()">Consultar</button>
+
+      <div id="resultado" class="card"></div>
+    </div>
+  </main>
+
+  <script>
+    async function buscar() {
+      const dni = document.getElementById("dni").value.trim();
+      const resultado = document.getElementById("resultado");
+
+      if (!dni) {
+        resultado.style.display = "block";
+        resultado.innerHTML = "<p>Por favor, ingrese un número de DNI.</p>";
+        return;
+      }
+
+      resultado.style.display = "block";
+      resultado.innerHTML = "<p>Consultando datos...</p>";
+
+      try {
+        const url = `https://script.google.com/macros/s/AKfycbwVk91gcA1e7NW1rxEvKToByzeIEE8xC1Je_mevSXaiRvU8Pnei5ukMu5vYWpH5CkyZ/exec?dni=${dni}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.error) {
+          resultado.innerHTML = `<p>${data.error}</p>`;
+          return;
+        }
+
+        let estado = data.Status ? data.Status.toUpperCase() : "SIN ESTADO";
+        let colorClass = "";
+        let extraMsg = "";
+
+        switch (estado) {
+          case "HABILITADO":
+            colorClass = "habilitado"; break;
+          case "VENCIDO":
+            colorClass = "vencido"; break;
+          case "DESAPROBADO":
+            colorClass = "desaprobado"; break;
+          case "NO APLICA":
+            colorClass = "no-aplica";
+            extraMsg = "VETADO INDEFINIDO"; break;
+          default:
+            colorClass = "no-aplica";
+        }
+
+        resultado.innerHTML = `
+          <h3>${data["Nombres y apellidos"] || "No registrado"}</h3>
+          <p><strong>Fecha de inducción:</strong> ${data["Fecha de inducción"] || "-"}</p>
+          <p><strong>Fecha de vencimiento:</strong> ${data["Fecha de vencimiento"] || "-"}</p>
+          <p><strong>Estado:</strong> <span class="status ${colorClass}">${estado}</span></p>
+          ${extraMsg ? `<p class="extra-message">${extraMsg}</p>` : ""}
+        `;
+      } catch (err) {
+        resultado.innerHTML = "<p>Error al obtener los datos. Intente nuevamente.</p>";
+      }
+    }
+  </script>
+</body>
+</html>
